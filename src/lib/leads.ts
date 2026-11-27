@@ -1,4 +1,4 @@
-// Envío del formulario al endpoint de site.form.endpoint (vive en el hosting, fuera de este repo).
+// Envío del formulario al endpoint de site.form.endpoint (por defecto la función api/contacto.js).
 // Contrato: POST con JSON con estas claves; el servidor responde {ok:true}.
 
 export interface Lead {

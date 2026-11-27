@@ -8,6 +8,15 @@ import '../styles/global.css';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import { site } from '../data/site';
 import { plain } from '../lib/rich';
+import SecretMenu from '../components/ui/SecretMenu.astro';
+
+interface Props {
+  title?: string;
+  // Páginas internas que no deben aparecer en buscadores
+  noindex?: boolean;
+}
+
+const { title, noindex = false } = Astro.props;
 
 const { seo, brand, contact, comunas, faq } = site;
 
@@ -53,8 +62,9 @@ const faqPage = {
     <script is:inline>
       document.documentElement.classList.remove('no-js');
     </script>
-    {seo.measurementScript && <script is:inline src={seo.measurementScript} />}
-    <title>{seo.title}</title>
+    {!noindex && seo.measurementScript && <script is:inline src={seo.measurementScript} />}
+    <title>{title ?? seo.title}</title>
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="description" content={seo.description} />
     <meta property="og:title" content={seo.ogTitle} />
     <meta property="og:description" content={seo.ogDescription} />
@@ -73,6 +83,7 @@ const faqPage = {
   </head>
   <body>
     <slot />
+    <SecretMenu />
     <script>
       import '../scripts/reveal';
     </script>

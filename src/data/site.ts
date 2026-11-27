@@ -96,15 +96,15 @@ export const site = {
 
   form: {
     // Adónde se envía el formulario (POST con JSON; debe responder {"ok": true})
-    endpoint: '/contacto.php',
+    endpoint: '/api/contacto',
     title: 'Pide tu propuesta gratis',
     subtitle: 'Déjanos tus datos y te contactamos.',
     submit: 'Quiero mi propuesta gratis',
     trust: 'Sin compromiso · Respuesta en menos de 24 horas',
     error: 'No se pudo enviar. Intenta de nuevo en unos minutos.',
     success: {
-      title: '¡Recibimos tu solicitud!',
-      text: 'Te contactaremos en menos de 24 horas.',
+      title: '¡Felicidades! Has completado el formulario',
+      text: 'Te contactaremos ahora.',
       // Solo se muestra si hay WhatsApp configurado
       direct: '¿Prefieres hablar ya?',
       whatsapp: 'Escribir por WhatsApp',

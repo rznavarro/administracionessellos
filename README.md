@@ -14,9 +14,9 @@ Requiere Node 22.12 o superior.
 
 ```sh
 npm install
-npm run dev       # http://localhost:4321 — incluye un mock del endpoint del formulario (el payload se ve en la consola)
+npm run dev       # http://localhost:4321 — incluye formulario y panel (datos en memoria, clave de .env.local o "demo")
 npm run build     # genera dist/
-npm run preview   # sirve dist/ (sin mock: el formulario muestra error, es esperable)
+npm run preview   # sirve dist/ (sin las funciones de api/: el formulario muestra error, es esperable)
 npm run check     # revisión de tipos
 ```
 
@@ -34,7 +34,7 @@ Todo se edita en [src/data/site.ts](src/data/site.ts). Lo que queda vacío no se
 | Dominio | `seo.canonical`, `seo.ogImage` | Canonical, `og:url` y `og:image` |
 | Google Search Console | `seo.googleVerification` | Metaetiqueta de verificación |
 | Analítica | `seo.measurementScript` | `<script>` en el `<head>` |
-| Endpoint del formulario | `form.endpoint` (por defecto `/contacto.php`) | Recibe un POST JSON y debe responder `{"ok": true}` |
+| Endpoint del formulario | `form.endpoint` (por defecto `/api/contacto`) | Recibe un POST JSON y debe responder `{"ok": true}` |
 | Testimonios | `testimonios.items` | Sección de testimonios |
 | Guías PDF | `recursos.items` (archivos en `public/`) | Sección de recursos |
 | Redes, enlaces legales, crédito | `socials`, `footer.legal`, `brand.credit` | Footer |
@@ -94,13 +94,24 @@ El formulario pide solo **nombre, teléfono y correo**: menos campos, más conve
 viajan como `"Sin indicar"`; el resto del contrato JSON no cambia. Si la página tiene `gtag`, se dispara
 `generate_lead` una vez y `whatsapp_click` en los botones de WhatsApp.
 
+## Panel de inscritos
+
+**Ctrl + G** abre un menú oculto que lleva a `/panel/` (en el celular se entra escribiendo la dirección). El panel pide
+una clave y muestra a quienes completaron el formulario, con botones para llamar o escribir por WhatsApp.
+El formulario no envía correos de aviso: los inscritos se revisan en el panel.
+
 ## Despliegue
 
-`npm run build` y subir **el contenido de `dist/`** al hosting, junto al endpoint del formulario.
-
 **Vercel:** [vercel.json](vercel.json) fija el framework, el build y la carpeta `dist/`, así que cada push a `main`
-se construye solo. Vercel no ejecuta PHP; si el endpoint es `contacto.php`, el formulario funciona solo en un
-hosting que lo tenga.
+se construye solo. Las funciones de `api/` necesitan, una sola vez:
+
+1. En el proyecto de Vercel, en **Storage**, crear una base **Upstash for Redis** y conectarla al proyecto
+   (agrega las variables `KV_REST_API_URL` y `KV_REST_API_TOKEN`).
+2. En **Settings → Environment Variables**, crear `ADMIN_PASSWORD` con una clave larga para el panel.
+   No se escribe en el código ni se sube al repositorio.
+3. Volver a desplegar (**Redeploy**).
+
+En un hosting sin Vercel, el formulario y el panel no funcionan.
 
 ## Rendimiento
 
