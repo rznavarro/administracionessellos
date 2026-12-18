@@ -57,15 +57,17 @@ export const site = {
     ogTitle: 'ADMINOR | Administración de Edificios y Condominios',
     ogDescription: 'Informe semanal con fotos, gasto común claro y respuesta en menos de 24 horas. Pide tu propuesta gratis.',
     // Pendientes del dominio de ADMINOR. Vacío = no se emite la etiqueta
-    ogImage: '', // URL absoluta de la imagen para redes, ej. 'https://dominio.cl/og.jpg'
-    canonical: '', // ej. 'https://dominio.cl/'
+    ogImage: 'https://adminor.cl/og.jpg', // URL absoluta de la imagen para redes (public/og.jpg, 1200×630)
+    ogImageAlt: 'Edificio residencial administrado por ADMINOR',
+    canonical: 'https://adminor.cl/', // mantener igual que `site` en astro.config.mjs
     locale: 'es_CL',
     googleVerification: '', // token de Google Search Console
     measurementScript: '', // script de analítica propio, ej. '/analitica.js'
     business: {
       description: 'Administración de edificios y condominios de casas conforme a la Ley 21.442.',
-      locality: '',
-      region: '',
+      // Oficina principal (Santiago). Antofagasta figura en contact.offices
+      locality: 'Santiago',
+      region: 'Región Metropolitana de Santiago',
       country: 'CL',
       priceRange: '$$'
     }
@@ -114,7 +116,7 @@ export const site = {
 
   beneficios: {
     tag: '¿Por qué ADMINOR?',
-    title: 'Lo que recibe tu comunidad',
+    title: 'Lo que recibe tu comunidad con la administración de ADMINOR',
     cta: 'Pedir propuesta',
     // `foto`: nombre del archivo en src/assets/imagenes (sin extensión)
     items: [
@@ -147,7 +149,7 @@ export const site = {
 
   modelo: {
     tag: 'Cómo funciona',
-    title: 'Empezar es simple',
+    title: 'Cómo empezar con la administración de tu edificio',
     steps: [
       { icon: 'clipboardList', title: 'Déjanos tus datos', text: 'Completa el formulario en menos de un minuto.' },
       { icon: 'badgeCheck', title: 'Recibe tu propuesta', text: 'Te contactamos en menos de 24 horas con una propuesta a la medida.' },
@@ -163,7 +165,7 @@ export const site = {
   // Mosaico de fotos que responde "¿administran lo mío?"
   cubrimos: {
     tag: 'Qué cubrimos',
-    title: 'Todo lo que tu edificio necesita',
+    title: 'Administración de edificios y condominios: todo lo que necesitas',
     cta: 'Pedir propuesta',
     items: [
       { foto: '03-administrador-visita', alt: 'Persona con una tablet recorriendo el lobby de un edificio', label: 'Visita semanal en terreno' },
@@ -206,7 +208,7 @@ export const site = {
 
   faq: {
     tag: 'Preguntas frecuentes',
-    title: 'Lo que nos preguntan antes de contratar',
+    title: 'Lo que nos preguntan antes de contratar la administración de su edificio o condominio',
     items: [
       {
         q: '¿Cuánto cobran?',

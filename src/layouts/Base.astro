@@ -18,15 +18,22 @@ interface Props {
 
 const { title, noindex = false } = Astro.props;
 
-const { seo, brand, contact, comunas, faq } = site;
+const { seo, brand, contact, comunas, faq, socials } = site;
+
+const logoUrl = seo.canonical ? new URL(brand.logo.src, seo.canonical).href : brand.logo.src;
+const sameAs = socials.map(social => social.href);
 
 // Solo se incluyen los campos que tienen datos en site.ts
 const localBusiness = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
+  '@id': `${seo.canonical}#organizacion`,
   name: brand.name,
   description: seo.business.description,
   ...(seo.canonical && { url: seo.canonical }),
+  logo: logoUrl,
+  ...(seo.ogImage && { image: seo.ogImage }),
+  ...(sameAs.length > 0 && { sameAs }),
   ...(contact.phoneHref && { telephone: contact.phoneHref.replace('tel:', '') }),
   ...(contact.email && { email: contact.email }),
   ...(comunas.length > 0 && { areaServed: comunas.map(name => ({ '@type': 'City', name })) }),
@@ -39,6 +46,15 @@ const localBusiness = {
     }
   }),
   priceRange: seo.business.priceRange
+};
+
+const webSite = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: brand.name,
+  ...(seo.canonical && { url: seo.canonical }),
+  inLanguage: 'es-CL',
+  ...(seo.canonical && { publisher: { '@id': `${seo.canonical}#organizacion` } })
 };
 
 // Se genera desde las mismas preguntas que se ven en la página, así siempre coinciden
@@ -64,22 +80,43 @@ const faqPage = {
     </script>
     {!noindex && seo.measurementScript && <script is:inline src={seo.measurementScript} />}
     <title>{title ?? seo.title}</title>
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
     <meta name="description" content={seo.description} />
     <meta property="og:title" content={seo.ogTitle} />
     <meta property="og:description" content={seo.ogDescription} />
     <meta property="og:type" content="website" />
-    {seo.canonical && <meta property="og:url" content={seo.canonical} />}
+    <meta property="og:site_name" content={brand.name} />
+    {seo.canonical && !noindex && <meta property="og:url" content={seo.canonical} />}
     <meta property="og:locale" content={seo.locale} />
-    {seo.ogImage && <meta property="og:image" content={seo.ogImage} />}
+    {
+      seo.ogImage && (
+        <>
+          <meta property="og:image" content={seo.ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={seo.ogImageAlt} />
+        </>
+      )
+    }
     <meta name="twitter:card" content={seo.ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={seo.ogTitle} />
+    <meta name="twitter:description" content={seo.ogDescription} />
+    {seo.ogImage && <meta name="twitter:image" content={seo.ogImage} />}
+    {seo.ogImage && <meta name="twitter:image:alt" content={seo.ogImageAlt} />}
     <meta name="theme-color" content="#152A45" />
-    {seo.canonical && <link rel="canonical" href={seo.canonical} />}
+    {seo.canonical && !noindex && <link rel="canonical" href={seo.canonical} />}
     <link rel="icon" type="image/png" href={brand.favicon} />
     <link rel="apple-touch-icon" href={brand.touchIcon} />
     <link rel="preload" as="font" type="font/woff2" href={jakartaLatin} crossorigin />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(faqPage)} />
+    {
+      !noindex && (
+        <>
+          <script is:inline type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
+          <script is:inline type="application/ld+json" set:html={JSON.stringify(webSite)} />
+          <script is:inline type="application/ld+json" set:html={JSON.stringify(faqPage)} />
+        </>
+      )
+    }
   </head>
   <body>
     <slot />
