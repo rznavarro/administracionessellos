@@ -57,9 +57,10 @@ export const site = {
     ogTitle: 'ADMINOR | Administración de Edificios y Condominios',
     ogDescription: 'Informe semanal con fotos, gasto común claro y respuesta en menos de 24 horas. Pide tu propuesta gratis.',
     // Pendientes del dominio de ADMINOR. Vacío = no se emite la etiqueta
-    ogImage: 'https://adminor.cl/og.jpg', // URL absoluta de la imagen para redes (public/og.jpg, 1200×630)
+    ogImage: 'https://www.adminor.cl/og.jpg', // URL absoluta de la imagen para redes (public/og.jpg, 1200×630)
     ogImageAlt: 'Edificio residencial administrado por ADMINOR',
-    canonical: 'https://adminor.cl/', // mantener igual que `site` en astro.config.mjs
+    // Debe ser el dominio principal de Vercel (hoy adminor.cl redirige a www) y coincidir con `site` en astro.config.mjs
+    canonical: 'https://www.adminor.cl/',
     locale: 'es_CL',
     googleVerification: '', // token de Google Search Console
     measurementScript: '', // script de analítica propio, ej. '/analitica.js'

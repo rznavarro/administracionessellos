@@ -44,7 +44,7 @@ const apiDev = {
 
 export default defineConfig({
   // Dominio de producción: lo usan el sitemap, el canonical y las URL absolutas de los archivos generados
-  site: 'https://adminor.cl',
+  site: 'https://www.adminor.cl',
   integrations: [react()],
   build: { format: 'directory' },
   vite: { plugins: [tailwindcss(), apiDev] }
