@@ -1,0 +1,211 @@
+---
+// Layout de las páginas de contenido (servicios, páginas locales, nosotros y guías).
+// Estructura: cabecera con H1 → artículo + formulario fijo al costado → preguntas → relacionadas → footer.
+import { Picture } from 'astro:assets';
+import { ChevronRight, Plus } from 'lucide-react';
+import Base from './Base.astro';
+import Nav from '../components/sections/Nav.astro';
+import Footer from '../components/sections/Footer.astro';
+import Floating from '../components/sections/Floating.astro';
+import HeroForm from '../components/islands/HeroForm';
+import Button from '../components/ui/Button.astro';
+import WhatsAppIcon from '../components/ui/WhatsAppIcon';
+import { site, whatsappUrl } from '../data/site';
+import { imagen } from '../data/images';
+import { rich } from '../lib/rich';
+import { getRutas } from '../lib/paginas';
+
+interface Props {
+  path: string;
+  title: string;
+  description: string;
+  h1: string;
+  tag: string;
+  intro: string;
+  imagen: string;
+  imagenAlt: string;
+  faq: { q: string; a: string }[];
+  relacionadas: string[];
+  // Migas de pan intermedias entre Inicio y la página actual (ej. Guías)
+  migas?: { nombre: string; href: string }[];
+  // JSON-LD propio (Article, Service)
+  jsonLd?: Record<string, unknown>[];
+  // Texto bajo el H1, ej. "Actualizado el …"
+  meta?: string;
+}
+
+const props = Astro.props;
+const { form, contact, seo } = site;
+const migas = [{ nombre: 'Inicio', href: '/' }, ...(props.migas ?? []), { nombre: props.h1, href: props.path }];
+
+const breadcrumbList = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: migas.map((miga, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: miga.nombre,
+    item: new URL(miga.href, seo.canonical).href
+  }))
+};
+
+const rutas = await getRutas();
+const relacionadas = props.relacionadas
+  .map(href => rutas.find(ruta => ruta.href === href))
+  .filter((ruta): ruta is NonNullable<typeof ruta> => Boolean(ruta));
+---
+
+<Base
+  title={props.title}
+  description={props.description}
+  path={props.path}
+  faq={props.faq}
+  jsonLd={[breadcrumbList, ...(props.jsonLd ?? [])]}
+>
+  <Nav />
+  <main>
+    <!-- id="inicio": el nav cambia de fondo al pasar esta cabecera y "Volver arriba" vuelve aquí -->
+    <section id="inicio" class="on-dark relative isolate overflow-hidden bg-[#0B1626] text-white">
+      <Picture
+        src={imagen(props.imagen)}
+        alt={props.imagenAlt}
+        formats={['avif', 'webp']}
+        fallbackFormat="webp"
+        widths={[640, 960, 1440, 1920]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        class="absolute inset-0 -z-20 h-full w-full object-cover"
+      />
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/60 to-black/40" aria-hidden="true"></div>
+      <div class="container-x pb-14 pt-28 lg:pb-20 lg:pt-36">
+        <nav aria-label="Migas de pan" class="mb-6">
+          <ol class="flex flex-wrap items-center gap-1.5 text-[13px] text-white/65">
+            {
+              migas.map((miga, index) => (
+                <li class="flex items-center gap-1.5">
+                  {index > 0 && <ChevronRight size={13} aria-hidden="true" />}
+                  {index < migas.length - 1 ? (
+                    <a href={miga.href} class="transition hover:text-white">
+                      {miga.nombre}
+                    </a>
+                  ) : (
+                    <span aria-current="page" class="text-white/90">
+                      {miga.nombre}
+                    </span>
+                  )}
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+        <p class="mb-4 text-[12px] font-semibold uppercase tracking-[0.22em] text-[#A9C8EC]">{props.tag}</p>
+        <h1 class="max-w-3xl text-balance text-[clamp(2rem,4.4vw,3.2rem)] font-bold leading-[1.08] tracking-[-0.035em]">
+          {props.h1}
+        </h1>
+        <p class="mt-5 max-w-2xl text-pretty text-[17px] leading-[1.7] text-white/80">{props.intro}</p>
+        {props.meta && <p class="mt-4 text-[13px] text-white/55">{props.meta}</p>}
+      </div>
+    </section>
+
+    <div class="bg-white">
+      <div class="container-x grid gap-12 py-14 lg:grid-cols-12 lg:gap-14 lg:py-20">
+        <article class="prose-articulo min-w-0 lg:col-span-7">
+          <slot />
+        </article>
+
+        <aside class="lg:col-span-5">
+          <div id="form" class="rounded-[28px] bg-[#0B1626] p-2 lg:sticky lg:top-24">
+            <HeroForm
+              client:visible
+              endpoint={form.endpoint}
+              title={form.title}
+              subtitle={form.subtitle}
+              submit={form.submit}
+              trust={form.trust}
+              error={form.error}
+              success={form.success}
+              whatsapp={contact.whatsapp}
+            />
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    {
+      props.faq.length > 0 && (
+        <section class="bg-g6 py-16 lg:py-20">
+          <div class="container-x max-w-3xl">
+            <h2 class="text-center text-[clamp(1.6rem,3.4vw,2.3rem)] font-bold leading-tight tracking-[-0.03em] text-g1">
+              Preguntas frecuentes
+            </h2>
+            <div class="mt-10 divide-y divide-g4/70 rounded-2xl border border-g4/70 bg-white px-5 shadow-[var(--shadow-soft)] sm:px-8">
+              {props.faq.map(item => (
+                <details name="faq" class="faq-item group">
+                  <summary class="flex cursor-pointer items-center justify-between gap-6 py-5 text-left text-[15.5px] font-semibold leading-snug tracking-[-0.01em] text-g1 transition hover:text-b2 group-open:text-b2">
+                    {item.q}
+                    <span class="grid size-8 shrink-0 place-items-center rounded-full bg-b5 text-b2 transition duration-300 group-open:rotate-45 group-open:bg-b1 group-open:text-white">
+                      <Plus size={16} aria-hidden="true" />
+                    </span>
+                  </summary>
+                  <div class="prose-rich pb-6 pr-10 text-[14.5px] leading-[1.85] text-g3" set:html={rich(item.a)} />
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      relacionadas.length > 0 && (
+        <section class="bg-white py-16 lg:py-20">
+          <div class="container-x">
+            <h2 class="text-[clamp(1.4rem,3vw,2rem)] font-bold tracking-[-0.03em] text-g1">También te puede servir</h2>
+            <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {relacionadas.map(ruta => (
+                <li>
+                  <a
+                    href={ruta.href}
+                    class="group flex h-full flex-col rounded-2xl border border-g4/70 bg-g6 p-6 transition hover:-translate-y-0.5 hover:border-b3 hover:bg-white"
+                  >
+                    <span class="text-[16px] font-semibold leading-snug text-g1 group-hover:text-b2">{ruta.etiqueta}</span>
+                    <span class="mt-2 text-[14px] leading-relaxed text-g3">{ruta.description}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      contact.whatsapp && (
+        <section class="on-dark bg-b1 py-14 text-white">
+          <div class="container-x flex flex-col items-center justify-between gap-6 text-center lg:flex-row lg:text-left">
+            <div>
+              <p class="text-[clamp(1.4rem,3vw,1.9rem)] font-bold tracking-[-0.02em]">{site.cta.title}</p>
+              <p class="mt-2 text-white/70">{site.cta.text}</p>
+            </div>
+            <Button
+              href={whatsappUrl()}
+              variant="whatsapp"
+              size="lg"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="whatsapp_click"
+              data-origen="pagina"
+            >
+              <WhatsAppIcon size={19} />
+              {site.cta.whatsapp}
+            </Button>
+          </div>
+        </section>
+      )
+    }
+  </main>
+  <Footer />
+  <Floating />
+</Base>

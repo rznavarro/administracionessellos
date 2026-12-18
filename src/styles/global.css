@@ -165,6 +165,50 @@
   @apply font-medium text-b2 underline decoration-b4 decoration-2 underline-offset-4 transition-colors hover:decoration-b3;
 }
 
+/* ===== Cuerpo de las páginas de contenido (markdown de src/content) ===== */
+.prose-articulo {
+  @apply text-[16px] leading-[1.85] text-g2;
+  & > * + * {
+    margin-top: 1.15em;
+  }
+  & h2 {
+    @apply mt-12 text-[clamp(1.45rem,2.6vw,1.85rem)] font-bold leading-tight tracking-[-0.02em] text-g1;
+  }
+  & h3 {
+    @apply mt-8 text-[1.15rem] font-semibold leading-snug tracking-[-0.01em] text-g1;
+  }
+  & ul,
+  & ol {
+    @apply space-y-2 pl-6;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li::marker {
+    @apply text-b3;
+  }
+  & a {
+    @apply font-medium text-b2 underline decoration-b4 decoration-2 underline-offset-4 transition-colors hover:decoration-b3;
+  }
+  & blockquote {
+    @apply rounded-2xl border-l-4 border-b3 bg-b6 px-5 py-4 text-g2;
+  }
+  & table {
+    @apply block w-full overflow-x-auto text-[14.5px];
+    border-collapse: collapse;
+  }
+  & th,
+  & td {
+    @apply border border-g4/70 px-3 py-2 text-left align-top;
+  }
+  & th {
+    @apply bg-b6 font-semibold text-g1;
+  }
+}
+
 /* ===== Fondo sólido de las secciones azul marino (hero, cobertura) ===== */
 .hero-fallback {
   background: linear-gradient(180deg, #152a45 0%, #112440 100%);

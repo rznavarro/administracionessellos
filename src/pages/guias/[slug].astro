@@ -1,0 +1,52 @@
+---
+// Guías: una por archivo en src/content/guias
+import { getCollection, render } from 'astro:content';
+import Pagina from '../../layouts/Pagina.astro';
+import { site } from '../../data/site';
+import { rutaGuia } from '../../lib/paginas';
+
+export async function getStaticPaths() {
+  const guias = await getCollection('guias');
+  return guias.map(entry => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const path = rutaGuia(entry.id);
+const { seo, brand } = site;
+const actualizado = data.actualizado ?? data.publicado;
+const fecha = actualizado.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: data.h1,
+  description: data.description,
+  inLanguage: 'es-CL',
+  mainEntityOfPage: new URL(path, seo.canonical).href,
+  datePublished: data.publicado.toISOString().slice(0, 10),
+  dateModified: actualizado.toISOString().slice(0, 10),
+  image: new URL('/og.jpg', seo.canonical).href,
+  author: { '@type': 'Organization', name: brand.name, url: seo.canonical },
+  publisher: { '@id': `${seo.canonical}#organizacion`, name: brand.name }
+};
+---
+
+<Pagina
+  path={path}
+  title={data.title}
+  description={data.description}
+  h1={data.h1}
+  tag={data.tag}
+  intro={data.intro}
+  imagen={data.imagen}
+  imagenAlt={data.imagenAlt}
+  faq={data.faq}
+  relacionadas={data.relacionadas}
+  migas={[{ nombre: 'Guías', href: '/guias/' }]}
+  jsonLd={[article]}
+  meta={`Actualizado el ${fecha} · Por el equipo de ${brand.name}`}
+>
+  <Content />
+</Pagina>

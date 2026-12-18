@@ -1,0 +1,51 @@
+---
+// Páginas de servicio, locales y de marca: una por archivo en src/content/paginas
+import { getCollection, render } from 'astro:content';
+import Pagina from '../layouts/Pagina.astro';
+import { site } from '../data/site';
+import { rutaPagina } from '../lib/paginas';
+
+export async function getStaticPaths() {
+  const paginas = await getCollection('paginas');
+  return paginas.map(entry => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const path = rutaPagina(entry.id);
+const { seo, brand, contact } = site;
+
+const ciudades = data.ciudad ? [data.ciudad] : contact.offices.map(office => office.city);
+const service =
+  data.tipo === 'marca'
+    ? []
+    : [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name: data.h1,
+          serviceType: 'Administración de edificios y condominios',
+          description: data.description,
+          url: new URL(path, seo.canonical).href,
+          provider: { '@id': `${seo.canonical}#organizacion`, name: brand.name },
+          areaServed: ciudades.map(name => ({ '@type': 'City', name }))
+        }
+      ];
+---
+
+<Pagina
+  path={path}
+  title={data.title}
+  description={data.description}
+  h1={data.h1}
+  tag={data.tag}
+  intro={data.intro}
+  imagen={data.imagen}
+  imagenAlt={data.imagenAlt}
+  faq={data.faq}
+  relacionadas={data.relacionadas}
+  jsonLd={service}
+>
+  <Content />
+</Pagina>

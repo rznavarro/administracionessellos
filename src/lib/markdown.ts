@@ -52,8 +52,11 @@ export function landingMarkdown(): string {
   ].join('\n');
 }
 
-export function llmsTxt(): string {
+export function llmsTxt(rutas: { href: string; etiqueta: string; description: string; grupo: string }[] = []): string {
   const { brand, seo } = site;
+  const linea = (ruta: (typeof rutas)[number]) => `- [${ruta.etiqueta}](${new URL(ruta.href, seo.canonical).href}): ${ruta.description}`;
+  const servicios = rutas.filter(ruta => ruta.grupo !== 'guia').map(linea);
+  const guias = rutas.filter(ruta => ruta.grupo === 'guia').map(linea);
   return [
     `# ${brand.name}`,
     '',
@@ -65,7 +68,9 @@ export function llmsTxt(): string {
     '',
     `- [Inicio](${seo.canonical}): servicios, cómo funciona, preguntas frecuentes y formulario para pedir una propuesta`,
     `- [Inicio en markdown](${origin}/index.md): el mismo contenido en texto plano`,
+    ...servicios,
     '',
+    ...(guias.length ? ['## Guías', '', ...guias, ''] : []),
     '## Contacto',
     '',
     ...contactLines(),

@@ -12,13 +12,27 @@ import SecretMenu from '../components/ui/SecretMenu.astro';
 
 interface Props {
   title?: string;
+  // Meta description propia de la página. Sin ella se usa la de la home
+  description?: string;
+  // Ruta de la página (ej. '/nosotros/'): define su canonical y og:url
+  path?: string;
+  // Preguntas visibles en la página: se emiten como FAQPage
+  faq?: { q: string; a: string }[];
+  // JSON-LD adicional de la página (Article, Service, BreadcrumbList…)
+  jsonLd?: Record<string, unknown>[];
   // Páginas internas que no deben aparecer en buscadores
   noindex?: boolean;
 }
 
-const { title, noindex = false } = Astro.props;
+const { title, description, path = '/', faq = [], jsonLd = [], noindex = false } = Astro.props;
 
-const { seo, brand, contact, comunas, faq, socials } = site;
+const { seo, brand, contact, comunas, socials } = site;
+const pageUrl = new URL(path, seo.canonical).href;
+const isHome = path === '/';
+const pageTitle = title ?? seo.title;
+const pageDescription = description ?? seo.description;
+const shareTitle = isHome ? seo.ogTitle : pageTitle;
+const shareDescription = isHome ? seo.ogDescription : pageDescription;
 
 const logoUrl = seo.canonical ? new URL(brand.logo.src, seo.canonical).href : brand.logo.src;
 const sameAs = socials.map(social => social.href);
@@ -36,7 +50,8 @@ const localBusiness = {
   ...(sameAs.length > 0 && { sameAs }),
   ...(contact.phoneHref && { telephone: contact.phoneHref.replace('tel:', '') }),
   ...(contact.email && { email: contact.email }),
-  ...(comunas.length > 0 && { areaServed: comunas.map(name => ({ '@type': 'City', name })) }),
+  // Comunas si están cargadas; si no, las ciudades de las oficinas
+  areaServed: (comunas.length ? comunas : contact.offices.map(office => office.city)).map(name => ({ '@type': 'City', name })),
   ...(seo.business.locality && {
     address: {
       '@type': 'PostalAddress',
@@ -61,7 +76,7 @@ const webSite = {
 const faqPage = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faq.items.map(item => ({
+  mainEntity: faq.map(item => ({
     '@type': 'Question',
     name: item.q,
     acceptedAnswer: { '@type': 'Answer', text: plain(item.a) }
@@ -79,14 +94,14 @@ const faqPage = {
       document.documentElement.classList.remove('no-js');
     </script>
     {!noindex && seo.measurementScript && <script is:inline src={seo.measurementScript} />}
-    <title>{title ?? seo.title}</title>
+    <title>{pageTitle}</title>
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
-    <meta name="description" content={seo.description} />
-    <meta property="og:title" content={seo.ogTitle} />
-    <meta property="og:description" content={seo.ogDescription} />
-    <meta property="og:type" content="website" />
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={shareDescription} />
+    <meta property="og:type" content={isHome ? 'website' : 'article'} />
     <meta property="og:site_name" content={brand.name} />
-    {seo.canonical && !noindex && <meta property="og:url" content={seo.canonical} />}
+    {!noindex && <meta property="og:url" content={pageUrl} />}
     <meta property="og:locale" content={seo.locale} />
     {
       seo.ogImage && (
@@ -99,12 +114,12 @@ const faqPage = {
       )
     }
     <meta name="twitter:card" content={seo.ogImage ? 'summary_large_image' : 'summary'} />
-    <meta name="twitter:title" content={seo.ogTitle} />
-    <meta name="twitter:description" content={seo.ogDescription} />
+    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:description" content={shareDescription} />
     {seo.ogImage && <meta name="twitter:image" content={seo.ogImage} />}
     {seo.ogImage && <meta name="twitter:image:alt" content={seo.ogImageAlt} />}
     <meta name="theme-color" content="#152A45" />
-    {seo.canonical && !noindex && <link rel="canonical" href={seo.canonical} />}
+    {!noindex && <link rel="canonical" href={pageUrl} />}
     <link rel="icon" type="image/png" href={brand.favicon} />
     <link rel="apple-touch-icon" href={brand.touchIcon} />
     <link rel="preload" as="font" type="font/woff2" href={jakartaLatin} crossorigin />
@@ -113,7 +128,8 @@ const faqPage = {
         <>
           <script is:inline type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
           <script is:inline type="application/ld+json" set:html={JSON.stringify(webSite)} />
-          <script is:inline type="application/ld+json" set:html={JSON.stringify(faqPage)} />
+          {faq.length > 0 && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqPage)} />}
+          {jsonLd.map(data => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
         </>
       )
     }
